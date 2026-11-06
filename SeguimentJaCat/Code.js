@@ -31,24 +31,60 @@ function getDashboardData() {
     return { dates: [], links: [], updatedAt: new Date().toISOString() };
   }
   const values = history.getDataRange().getValues();
-  const headers = values[0];
-  const dates = headers.slice(CONFIG.baseHeaders.length).map(function (date) {
-    if (date instanceof Date) return Utilities.formatDate(date, CONFIG.timeZone, 'yyyy-MM-dd');
-    const match = String(date).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    return match ? match[3] + '-' + match[2] + '-' + match[1] : String(date);
-  });
+  return dashboardFromValues_(values);
+}
+
+/** Accepta dates natives, ISO, catalanes i els textos Date.toString de l'importador antic. */
+function dataISO_(value) {
+  if (value instanceof Date && !isNaN(value.getTime())) return Utilities.formatDate(value, CONFIG.timeZone, 'yyyy-MM-dd');
+  const s = String(value || '').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return validaData_(+m[1], +m[2], +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) return validaData_(+m[3], +m[2], +m[1]);
+  m = s.match(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}) (\d{4})\b/);
+  return m ? validaData_(+m[3], 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').indexOf(m[1]) + 1, +m[2]) : null;
+}
+
+function validaData_(y, m, d) {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d
+    ? String(y).padStart(4, '0') + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') : null;
+}
+
+function dashboardFromValues_(values) {
+  const warnings = [];
+  const columns = values[0].slice(CONFIG.baseHeaders.length).map(function (v, i) {
+    const date = dataISO_(v);
+    if (!date) warnings.push('Columna ' + (i + 6) + ': data no reconeguda.');
+    return { date: date, index: i + CONFIG.baseHeaders.length };
+  }).filter(function (c) { return c.date; }).sort(function (a, b) { return a.date.localeCompare(b.date) || a.index - b.index; });
+  const dates = Array.from(new Set(columns.map(function (c) { return c.date; })));
+  if (dates.length < columns.length) warnings.push('Hi ha dates duplicades: es pren l’últim valor no buit de cada dia.');
+  const seen = new Set();
   const links = values.slice(1).filter(function (row) { return row[2]; }).map(function (row) {
+    const id = clauEnllac_(row[2]);
+    if (seen.has(id)) throw new Error('Historial conté un enllaç duplicat: ' + row[2]);
+    seen.add(id);
     const snapshots = dates.map(function (date, i) {
-      const raw = row[CONFIG.baseHeaders.length + i];
-      return raw === '' || raw == null ? null : Number(raw);
+      let result = null;
+      columns.filter(function (c) { return c.date === date; }).forEach(function (c) {
+        const raw = row[c.index];
+        if (raw === '' || raw == null) return;
+        const n = nombreClics_(raw);
+        if (n === null) warnings.push('Recompte invàlid: ' + row[1] + ', ' + date + '.');
+        else result = n;
+      });
+      return result;
     });
+    const destination = netejaUrl_(row[3]);
     return {
-      app: String(row[0] || 'Sense nom'), alias: String(row[1] || ''),
-      shortUrl: String(row[2] || ''), destination: String(row[3] || ''),
+      id: id, app: nomApp_(destination, row[1]), alias: String(row[1] || ''),
+      shortUrl: String(row[2] || ''), destination: destination,
       state: String(row[4] || ''), snapshots: snapshots
     };
   });
-  return { dates: dates, links: links, updatedAt: new Date().toISOString() };
+  return { dates: dates, links: links, warnings: warnings, updatedAt: new Date().toISOString() };
 }
 
 function onOpen() {
@@ -72,6 +108,8 @@ function onEdit(e) {
 /** Importació manual o inicial de la captura que ja hi ha a «Buidat». */
 function processaBuidat() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
   try {
     const raw = spreadsheet.getSheetByName(CONFIG.rawSheet);
     if (!raw) throw new Error('No existeix la pestanya «Buidat».');
@@ -86,6 +124,8 @@ function processaBuidat() {
       'Error de seguiment', 10);
     console.error(error);
     throw error;
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -128,7 +168,12 @@ function importaCaptura_(spreadsheet, raw) {
   const history = spreadsheet.getSheetByName(CONFIG.historySheet) || spreadsheet.insertSheet(CONFIG.historySheet);
   const existing = history.getDataRange().getValues();
   let headers = existing.length && existing[0].some(function (v) { return v !== ''; })
-    ? existing[0].map(String)
+    ? existing[0].map(function (v, i) {
+      if (i < CONFIG.baseHeaders.length) return String(v);
+      const iso = dataISO_(v);
+      if (!iso) throw new Error('Data no reconeguda a la columna ' + (i + 1) + '. Buidat es conserva.');
+      return iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+    })
     : CONFIG.baseHeaders.slice();
   if (headers.length < CONFIG.baseHeaders.length ||
       CONFIG.baseHeaders.some(function (header, i) { return headers[i] !== header; })) {
@@ -176,6 +221,7 @@ function importaCaptura_(spreadsheet, raw) {
       String(a[1] || '').localeCompare(String(b[1] || ''), 'ca');
   });
   const output = [headers].concat(orderedRows);
+  history.getRange(1, CONFIG.baseHeaders.length + 1, 1, headers.length - CONFIG.baseHeaders.length).setNumberFormat('@');
   history.getRange(1, 1, output.length, headers.length).setValues(output);
   history.setFrozenRows(1);
   history.setFrozenColumns(CONFIG.baseHeaders.length);
@@ -198,6 +244,7 @@ function importaCaptura_(spreadsheet, raw) {
     headers.length - CONFIG.baseHeaders.length).setHorizontalAlignment('center');
 
   // Només esborrem la còpia un cop l’historial s’ha escrit correctament.
+  SpreadsheetApp.flush();
   raw.getDataRange().clearContent();
   return incoming.length;
 }
@@ -218,10 +265,11 @@ function valor_(row, index) {
 }
 
 function nombreClics_(value) {
-  const cleaned = String(value || '').replace(/[^0-9-]/g, '');
-  if (!cleaned) return null;
-  const parsed = Number(cleaned);
-  return Number.isFinite(parsed) ? parsed : null;
+  if (typeof value === 'number') return Number.isSafeInteger(value) && value >= 0 ? value : null;
+  const text = String(value == null ? '' : value).trim();
+  if (!/^\d+$/.test(text) && !/^\d{1,3}(?:[.,\s\u00a0]\d{3})+$/.test(text)) return null;
+  const parsed = Number(text.replace(/[.,\s\u00a0]/g, ''));
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
 }
 
 function clauEnllac_(shortUrl) {
@@ -239,7 +287,7 @@ function aliasDe_(shortUrl) {
 }
 
 function netejaUrl_(url) {
-  return String(url || '').trim().replace(/Edita\\s*$/i, '');
+  return String(url || '').trim().replace(/(?:\/|\s)*Edita\s*$/i, '').replace(/\/+$/, '');
 }
 
 function nomApp_(destination, alias) {
@@ -264,6 +312,7 @@ function nomApp_(destination, alias) {
   if (parts.length === 1 && categories[parts[0].toLowerCase()]) return categories[parts[0].toLowerCase()];
 
   const leaf = parts.length ? parts[parts.length - 1] : '';
+  if (host === 'github.com' && parts.indexOf('releases') >= 0) return títol_(String(alias || '').replace(/^app-/i, ''));
   if (leaf && !/\.(apk|exe|zip|pdf|png|jpg|jpeg)$/i.test(leaf)) return títol_(leaf);
   if (host && !/(?:\.github\.io|\.github\.com|\.run\.app)$/i.test(host)) return títol_(host.split('.')[0]);
   return títol_(String(alias || '').replace(/^(app-)/i, '')) || 'Sense nom';

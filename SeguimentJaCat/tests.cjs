@@ -1,0 +1,65 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const backend = vm.createContext({console, Utilities:{formatDate:(date)=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(date)}});
+vm.runInContext(fs.readFileSync('Code.js','utf8'), backend);
+const run = code => vm.runInContext(code, backend);
+assert.equal(run("dataISO_('Mon Oct 19 2026 00:00:00 GMT+0200 (Hora d’estiu d’Europa central)')"),'2026-10-19');
+assert.equal(run("dataISO_('24/10/2026')"),'2026-10-24');
+assert.equal(run("dataISO_('31/02/2026')"),null);
+assert.equal(run("dataISO_(new Date('2026-10-18T22:00:00Z'))"),'2026-10-19');
+for(const [input,expected] of [[0,0],['0',0],['1.234',1234],['1 234',1234],['12 clics',null],['1.2',null],[-5,null],['',null]]){backend.input=input;assert.equal(run('nombreClics_(input)'),expected)}
+assert.equal(run("nomApp_('https://felipsarroca.github.io/web/Modernisme/index.htmlEdita','elmodernisme')"),'Modernisme');
+assert.equal(run("nomApp_('https://felipsarroca.github.io/edu-apps/Ulisses/index.htmlEdita','ulisses')"),'Ulisses');
+assert.equal(run("netejaUrl_('https://example.org/Test/Edita')"),'https://example.org/Test');
+assert.equal(run("nomApp_('https://github.com/felipsarroca/util-apps/releases/download/v1/tool.exeEdita','descarregapp')"),'Descarregapp');
+// Importació realista en memòria: dos enganxats el mateix dia, dates antigues,
+// files omeses i errors abans d'esborrar l'origen.
+const base=['Nom de l’app','Nom de l’enllaç','Enllaç escurçat','URL de destinació','Estat'];
+let saved=[base.concat('Mon Oct 19 2026 00:00:00 GMT+0200 (Hora d’estiu d’Europa central)'),['Test','test','https://ja.cat/test','https://a/edu-apps/Test','Actiu',10],['Omesa','omesa','https://ja.cat/omesa','https://a/web/Omesa','Actiu',4]];
+let paste=[['Enllaç escurçat','Enllaç','Clics'],['https://ja.cat/test','https://a/edu-apps/Test/Edita','15']];
+let cleared=false;
+const range={setValues(v){saved=JSON.parse(JSON.stringify(v));return this},setNumberFormat(){return this},setFontWeight(){return this},setBackground(){return this},setFontColor(){return this},setWrap(){return this},setHorizontalAlignment(){return this}};
+const history={getDataRange:()=>({getValues:()=>saved}),getRange:()=>range,setFrozenRows(){},setFrozenColumns(){},setColumnWidth(){},setColumnWidths(){}};
+backend.spreadsheet={getSheetByName:()=>history};
+backend.rawSheet={getDataRange:()=>({getDisplayValues:()=>paste,clearContent:()=>{cleared=true}})};
+backend.SpreadsheetApp={flush(){}};
+backend.Utilities.formatDate=(d,tz,pattern)=>pattern==='dd/MM/yyyy'?'24/10/2026':'2026-10-24';
+assert.equal(run('importaCaptura_(spreadsheet,rawSheet)'),1);
+assert.equal(cleared,true);assert.equal(saved[0][5],'19/10/2026');assert.equal(saved[0][6],'24/10/2026');
+assert.equal(saved.find(r=>r[1]==='omesa')[5],4);
+cleared=false;paste[1][2]='17';run('importaCaptura_(spreadsheet,rawSheet)');
+assert.equal(saved[0].length,7);assert.equal(saved.find(r=>r[1]==='test')[6],17);
+cleared=false;paste.push(paste[1]);assert.throws(()=>run('importaCaptura_(spreadsheet,rawSheet)'),/duplicat/);assert.equal(cleared,false);
+paste.pop();paste[1][2]='error 12';assert.throws(()=>run('importaCaptura_(spreadsheet,rawSheet)'),/numèric/);assert.equal(cleared,false);
+const html=fs.readFileSync('Dashboard.html','utf8');
+const js=html.match(/<script>\s*('use strict';[\s\S]*?)<\/script>/)[1].replace(/\s*init\(\);\s*$/, '');
+const client=vm.createContext({console,Intl,URL,document:{getElementById:()=>({})}});
+vm.runInContext(js,client);
+const evaluate=code=>vm.runInContext(code,client);
+client.raw={dates:['2026-10-23','2026-10-19','2026-10-24'],links:[{app:'Test',alias:'test',destination:'https://a/edu-apps/Test',snapshots:[15,10,20]},{app:'Test',alias:'other',destination:'https://a/web/Other',snapshots:[null,null,7]}]};
+evaluate("prepare(raw);state.from='2026-10-23';state.to='2026-10-24'");
+assert.equal(evaluate('appsSummary(state.links).reduce((n,a)=>n+a.growth,0)'),10);
+assert.equal(evaluate('appsSummary(state.links).length'),2);
+assert.equal(evaluate('appsSummary(state.links)[1].measured'),false);
+client.raw={dates:['2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23'],links:[{app:'Reset',snapshots:[100,null,110,2,5]}]};
+evaluate("prepare(raw);state.from='2026-10-19';state.to='2026-10-23'");
+assert.equal(evaluate('appsSummary(state.links)[0].growth'),13);
+assert.equal(evaluate('appsSummary(state.links)[0].total'),5);
+assert.equal(evaluate('state.links[0].resets.length'),1);
+assert.equal(evaluate("valueAt(state.links[0],'2026-10-20')"),100);
+evaluate("state.from='2026-10-23';state.to='2026-10-23'");
+assert.equal(evaluate('appsSummary(state.links)[0].growth'),3);
+if(fs.existsSync('.local/history.json')){
+  backend.rows=JSON.parse(fs.readFileSync('.local/history.json','utf8'));
+  const data=run('dashboardFromValues_(rows)');
+  assert.equal(data.dates.length,5);assert.equal(data.links.length,58);assert.equal(data.warnings.length,0);
+  client.raw=JSON.parse(JSON.stringify(data));
+  evaluate("prepare(raw);state.from=state.dates[0];state.to=state.dates.at(-1)");
+  const totals=JSON.parse(evaluate('JSON.stringify({total:appsSummary(state.links).reduce((n,a)=>n+a.total,0),growth:appsSummary(state.links).reduce((n,a)=>n+a.growth,0)})'));
+  console.log('Historial real:',totals);
+  fs.writeFileSync('.local/dashboard-data.json',JSON.stringify(data));
+  const shim='<script>window.google={script:{run:{withSuccessHandler(fn){this.ok=fn;return this},withFailureHandler(fn){this.fail=fn;return this},getDashboardData(){fetch("/dashboard-data.json").then(r=>r.json()).then(this.ok).catch(this.fail)}}}};</script>';
+  fs.writeFileSync('.local/preview.html',html.replace(/<script>\s*'use strict';/,shim+"<script>\n'use strict';"));
+}
+console.log('Proves de dates, noms, recomptes, identitats, períodes, buits i reinicis: OK');

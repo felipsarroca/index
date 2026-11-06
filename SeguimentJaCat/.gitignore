@@ -1,3 +1,5 @@
 ﻿.clasp.json
 seguiment-jacat-*.csv
 seguiment-jacat-*.svg
+.local/
+.playwright-mcp/
