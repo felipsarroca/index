@@ -197,9 +197,9 @@
     .filters-more{margin:0 0 12px}.filters-more summary,.bucket-label,.period-switch{font-size:13px;color:var(--accent-ink)}
     .fields{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:10px 0}.fields label{display:grid;gap:3px;color:var(--muted);font-size:12px}
     .fields select{min-width:110px}.bucket-label{display:inline-flex;align-items:center;gap:8px;margin:6px 0 10px}
-    .rank-line,.breakdown{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
-    .rank-line{grid-template-columns:minmax(0,1fr) 74px minmax(78px,auto)}.rank-line small,.breakdown small{display:block;color:var(--muted)}
-    .rank-line b,.breakdown b{text-align:right;font-variant-numeric:tabular-nums}.app-link{color:var(--accent-ink);font-weight:650;text-align:left;padding:3px 0;overflow-wrap:anywhere}.app-link:hover{text-decoration:underline}
+    .breakdown{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+    .breakdown small{display:block;color:var(--muted)}.breakdown b{text-align:right;font-variant-numeric:tabular-nums}
+    .app-link{color:var(--accent-ink);font-weight:650;text-align:left;padding:3px 0;overflow-wrap:anywhere}.app-link:hover{text-decoration:underline}
     .spark{width:74px;height:24px;color:var(--accent)}.trend-chart{width:100%;height:78px;color:var(--accent);background:var(--soft);border-radius:8px}
     #tracking details{padding:8px 0;border-top:1px solid var(--line)}#tracking p,.cal-key{color:var(--muted);font-size:12px;margin:8px 0}
     #drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(510px,100%);height:100%;max-width:100%;max-height:100%;background:var(--card);color:var(--ink);border:0;border-left:1px solid var(--line);padding:0 20px 30px}
@@ -207,12 +207,18 @@
     #drawer h2{flex:1;font-size:20px;overflow-wrap:anywhere}#drawer h3{margin:18px 0 6px;font-size:15px}.close{font-size:24px;padding:2px 10px}.drawer-note{margin:10px 0;color:var(--muted);font-size:13px}
     .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.metrics div{background:var(--soft);border-radius:9px;padding:10px}.metrics small{display:block;color:var(--muted)}.metrics strong{font-size:18px}
     .weekdays,#monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekdays span{padding:5px;text-align:center;color:var(--muted)}
-    .cal-day{min-height:60px;border:1px solid var(--line);border-radius:8px;display:grid;align-content:space-between;text-align:left;padding:6px;background:var(--soft);font-size:12px}
-    .cal-day.level1{background:color-mix(in srgb,var(--accent) 15%,var(--card))}.cal-day.level2{background:color-mix(in srgb,var(--accent) 30%,var(--card))}.cal-day.level3{background:var(--accent-ink);color:var(--card)}
-    .cal-day.multi{border-bottom:3px double currentColor}.cal-day.missing{background:transparent;border-style:dashed}.cal-day:disabled{opacity:.35}.cal-day b{text-align:right}
+    .cal-day,.outside-day{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+    .cal-day{--tone:var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:84px;text-align:left;background:var(--card);border-top:3px solid var(--tone);font-size:12px}
+    .cal-day.level1{--tone:color-mix(in srgb,var(--accent) 45%,var(--line))}
+    .cal-day.level2{--tone:color-mix(in srgb,var(--accent) 75%,var(--line))}
+    .cal-day.level3{--tone:var(--accent);background:var(--accent-soft)}
+    .cal-day:hover{outline:2px solid var(--focus);outline-offset:-2px}
+    .cal-day strong{font-size:16px;line-height:1.2}.cal-day.missing{border:1px dashed var(--line);color:var(--muted)}
+    .cal-day.missing strong{font-size:12px;font-weight:500}.outside-day{color:var(--faint);border-color:transparent}.date-num{color:var(--muted);font-weight:600}.date-num i{display:none}
+    .cal-event,.cal-leader{overflow-wrap:anywhere;line-height:1.3}.cal-event{font-weight:600;color:var(--accent-ink)}.cal-day small{color:var(--muted)}
     .contrib{height:4px;background:var(--soft);border-radius:4px;overflow:hidden}.contrib i{height:100%;background:var(--accent);display:block}
     .details-list{padding-left:20px}.details-list li{margin:5px 0}.table-wrap .alias{display:block}
-    @media(max-width:700px){#sections{width:100%}#sections button{flex:1}.controls{gap:7px}.rank-line{grid-template-columns:minmax(0,1fr) 52px auto}.spark{width:52px}.fields label{flex:1 1 125px}.cal-day{padding:4px;min-height:48px}.weekdays,#monthGrid{gap:2px}#drawer{padding-inline:14px}.bucket-label{flex-wrap:wrap}.kpi small{font-size:11px}}
+    @media(max-width:700px){#sections{width:100%}#sections button{flex:1}.controls{gap:7px}.fields label{flex:1 1 125px}.cal-day{padding:4px;min-height:48px}.weekdays,#monthGrid{gap:2px}#drawer{padding-inline:14px}.bucket-label{flex-wrap:wrap}.kpi small{font-size:11px}}
     #kTop button{font:inherit;color:inherit;padding:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     @media(max-width:700px){.extra-number{display:none}.table-wrap td:first-child{min-width:0}.table-wrap td,.table-wrap th{padding:7px 4px}.table-tools input{min-width:140px}.top .eyebrow,.top .subtitle{display:none}.top{padding:12px}.seg button{padding-inline:8px}}
     .month-nav{display:inline-flex;align-items:center;gap:6px}.month-nav button:disabled{opacity:.35}
@@ -221,6 +227,21 @@
     #sections{position:sticky;top:3px;z-index:5;box-shadow:var(--shadow)}
     .table-wrap th{white-space:nowrap}.table-wrap td.number{vertical-align:middle}
     @media(max-width:700px){.month-nav{margin-left:auto}.table-wrap thead th{white-space:normal}}
+    .grid{grid-template-columns: minmax(0,1fr) minmax(0,1.35fr)}.reading-guide{display:inline-block;font-size:12px;color:var(--muted);margin:4px 0 4px 12px}.reading-guide p{max-width:620px}
+    .rank-line,.cat-row{display:grid;align-items:center;gap:10px;width:100%;text-align:left}
+    .rank-line{grid-template-columns:minmax(100px,.9fr) minmax(40px,1.1fr) 44px;padding:8px 0;border-bottom:1px solid var(--line)}
+    .rank-line:last-child{border:0}.rank-line b,.cat-row b{text-align:right;font-variant-numeric:tabular-nums}
+    .meter{display:block;background:var(--soft);height:9px;border-radius:4px;overflow:hidden}.meter i{height:100%;display:block;border-radius:inherit}
+    #cTrend{height:215px}.cat-row{grid-template-columns:minmax(80px,.7fr) 1.4fr 52px 46px;padding:5px 0;font-size:13px}.cat-row small{text-align:right;color:var(--muted)}
+    .month-summary{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;margin:6px 0 14px}
+    .month-summary div{display:grid;align-content:start;padding:9px 12px;border-left:3px solid var(--accent);background:var(--soft);border-radius:4px}
+    .month-summary small,.month-summary span{color:var(--muted);font-size:12px}.month-summary strong{font-size:19px;overflow-wrap:anywhere}
+    @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:700px){.month-summary{grid-template-columns:1fr 1fr;gap:6px}.month-summary div:last-child{grid-column:1/-1}.month-summary strong{font-size:16px}
+      #monthGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.weekdays,.pad-day,.outside-day{display:none}.date-num i{display:inline;font-style:normal}.cal-day{padding:8px;min-height:65px}.reading-guide{display:block;margin-left:0}}
+    #summaryView .evo-caption{border:0;background:transparent;padding:0 2px;margin-bottom:4px}
+    .shell:has(#sections [data-section="summary"][aria-current]) .top{padding-block:12px}
+    .shell:has(#sections [data-section="summary"][aria-current]) .heading :is(.eyebrow,.subtitle){display:none}
   </style>
 </head>
 <body>
@@ -293,13 +314,19 @@
         <div class="evo-caption"><p id="evoContext"></p><span id="chartHelp">Les línies verticals marquen esdeveniments · clica la llegenda per amagar sèries</span></div>
         <div class="chart" id="cEvo" role="img" aria-label="Evolució dels clics per captura, amb detall dels valors a la taula d’enllaços"></div>
         <label class="bucket-label">Explora un interval <select id="bucketPicker"></select></label>
-        <p class="hint">Cada increment s’atribueix a la captura final de l’interval. La primera observació és una base, no clics nous. «Per dia» reparteix el creixement entre els dies que separen les captures.</p>
+        <details class="reading-guide"><summary>Com es calculen els clics?</summary><p class="hint">Cada increment s’atribueix a la captura final de l’interval. La primera observació és una base, no clics nous. «Per dia» reparteix el creixement entre els dies que separen les captures.</p></details>
       </article>
-      <div class="stack">
-        <article class="card">
+      <article class="card rank-card">
           <header><h2>Rànquing d’enllaços</h2><select id="ranking" aria-label="Criteri del rànquing"><option value="growth">Més clics nous</option><option value="up">Guanyen activitat</option><option value="down">Perden activitat</option><option value="total">Més acumulats</option></select></header>
           <p class="hint" id="rankNote"></p><div id="rankList"></div>
         </article>
+      <div class="stack">
+        <article class="card">
+          <header><h2>Evolució dels enllaços</h2><select id="trendChoice" aria-label="Enllaços del gràfic d’evolució"></select></header>
+          <p id="trendUnit" class="hint"></p><div class="chart" id="cTrend" role="img" aria-labelledby="trendUnit"></div>
+        </article>
+        <article class="card"><header><h2>Clics acumulats per categoria</h2></header><div id="cCat"></div></article>
+      </div>
         <article class="card">
           <header><h2>Esdeveniments</h2><span class="hint">Quan has compartit o presentat una app</span></header>
           <form class="event-form" id="eventForm" autocomplete="off">
@@ -310,15 +337,12 @@
           </form>
           <ul class="list" id="events"></ul>
         </article>
-      </div>
-      <div class="stack">
-        <article class="card"><header><h2>Per categoria</h2></header><div class="chart" id="cCat"></div></article>
-        <article class="card"><header><h2>Seguiment d’avui</h2></header><div id="tracking"></div></article>
-      </div>
+      <article class="card"><header><h2>Seguiment d’avui</h2></header><div id="tracking"></div></article>
     </section>
     <section class="card" id="calendarView" hidden><header><h2>Calendari d’activitat</h2><div class="month-nav"><button class="text-btn" id="prevMonth" aria-label="Mes anterior">←</button><strong id="monthTitle"></strong><button class="text-btn" id="nextMonth" aria-label="Mes següent">→</button></div></header>
+      <div id="monthSummary" class="month-summary"></div>
       <div class="weekdays" aria-hidden="true"><span>Dl</span><span>Dt</span><span>Dc</span><span>Dj</span><span>Dv</span><span>Ds</span><span>Dg</span></div>
-      <div id="monthGrid"></div><div class="cal-key">0 · Zero mesurat　 — · Sense captura　 B · Base o reinici　 ≋ · Diversos dies　 ◒ · Parcial</div>
+      <div id="monthGrid"></div>
     </section>
     <section id="linksView" hidden class="card table-card" aria-label="Detall de les captures">
       <header><h2>Tots els enllaços <span class="hint" id="rowCount"></span></h2><div class="table-tools"><input type="search" id="tableSearch" placeholder="Cerca nom, àlies o destinació…" aria-label="Cerca enllaços"><select id="tableSort" aria-label="Ordena els enllaços"><option value="growth">Més creixement</option><option value="rate">Més clics per dia</option><option value="total">Més clics acumulats</option><option value="name">Nom A–Z</option></select><button type="button" class="text-btn" id="csv" title="Descarrega la taula filtrada en CSV">Exporta CSV</button></div></header>
@@ -465,7 +489,7 @@
     function renderEvo(){
       if(explore.section!=='summary'||!state.from)return;
       const periods=$('comparePeriods').checked;
-      $('chartHelp').textContent=periods?'Línia contínua · selecció　 Línia discontínua · anterior':'Clica un punt o una barra per obrir el detall';
+      $('chartHelp').textContent=periods?'Línia contínua · selecció　 Línia discontínua · anterior':'Clica un punt per veure el detall';
       if(periods){renderComparison();return}
       const chart=charts.evo;let bs=buckets();const metric=state.metric,isTotal=metric==='total',sel=state.selected.length>0;
       const groups=sel
@@ -489,7 +513,7 @@
       // Cada esdeveniment es marca al primer grup que inclou la seva data
       const marks=new Map();
       eventsInPeriod().filter(e=>!sel||!e.alias||groups.some(g=>g.links.some(l=>l.alias===e.alias))).forEach(e=>{const j=bs.findIndex(b=>b.dates.at(-1)>=e.date);if(j<0)return;if(!marks.has(j))marks.set(j,[]);marks.get(j).push(e)});
-      const markData=[...marks].map(([j,list])=>({xAxis:j,events:list,label:{formatter:list.length>1?'◆ '+list.length:'◆ '+(list[0].text.length>22?list[0].text.slice(0,21)+'…':list[0].text)}}));
+      const markData=[...marks].map(([j,list])=>({xAxis:j,events:list,label:{align:j===0?'left':j===bs.length-1?'right':'center',formatter:list.length>1?'◆ '+list.length:'◆ '+(list[0].text.length>22?list[0].text.slice(0,21)+'…':list[0].text)}}));
       $('evoContext').textContent=(isTotal?'Clics acumulats':metric==='rate'?'Mitjana de clics nous per dia':'Clics nous observats')+' · '+(sel?'Comparació d’enllaços':'Comparació de categories')+' · '+bs.length+' '+(state.group==='month'?'mesos':state.group==='week'?'setmanes':'captures')+(marks.size?' · '+[...marks.values()].flat().length+(marks.size===1&&[...marks.values()][0].length===1?' esdeveniment':' esdeveniments'):'');
       chart.setOption({
         animationDuration:350,
@@ -506,12 +530,12 @@
           const ev=(marks.get(j)||[]).map(e=>'<div style="margin-top:6px;color:'+T.accent+';font-weight:600">◆ '+esc(day(e.date))+' · '+esc(e.text)+'</div>').join('');
           return '<div style="font-weight:700;margin-bottom:3px">'+esc(dateLabel)+'</div><div style="font-size:11px;color:'+T.muted+';margin-bottom:12px">'+(isTotal?'Últim recompte conegut':metric==='rate'?'Clics nous per dia ('+bucketDays(b)+' d)':'Clics nous observats')+'</div>'+rows.map(p=>'<div style="display:flex;align-items:center;gap:10px;padding:5px 0">'+dot(p.color)+'<span style="max-width:180px;white-space:normal">'+esc(p.seriesName)+'</span><b style="margin-left:auto;padding-left:20px;font-variant-numeric:tabular-nums">'+sign+show(p.value)+'</b></div>').join('')+(rows.length>1?'<div style="display:flex;justify-content:space-between;border-top:1px solid '+T.grid+';margin-top:8px;padding-top:10px;font-weight:700"><span>Total visible</span><span style="margin-left:24px">'+sign+show(total)+'</span></div>':'')+ev;
         }},
-        xAxis:{type:'category',data:bs.map(b=>b.label),boundaryGap:metric==='new',axisLine:{lineStyle:{color:T.line}},axisTick:{show:false},axisLabel:{...axisLabel(),fontSize:narrow?10:12,margin:14,hideOverlap:true}},
+        xAxis:{type:'category',data:bs.map(b=>b.label),boundaryGap:false,axisLine:{lineStyle:{color:T.line}},axisTick:{show:false},axisLabel:{...axisLabel(),fontSize:narrow?10:12,margin:14,hideOverlap:true}},
         yAxis:{type:'value',name:unit==='clics'?'Clics':'Clics/dia',nameTextStyle:{color:T.muted,fontSize:11,padding:[0,0,4,0]},min:0,minInterval:metric==='rate'?0:1,splitNumber:4,axisLine:{show:false},axisTick:{show:false},splitLine:{lineStyle:{color:T.grid,type:'dashed'}},axisLabel:{...axisLabel(),margin:12,formatter:v=>show(v)}},
         dataZoom:many?[{type:'slider',bottom:4,height:22,borderColor:T.grid,fillerColor:'rgba(8,127,131,.12)',textStyle:{color:T.muted}}]:[],
         series:groups.map((g,i)=>({
-          name:g.name,type:metric==='new'?'bar':'line',data:data[i],connectNulls:false,step:isTotal?'end':false,
-          symbol:'emptyCircle',symbolSize:bs.length>30?4:7,showSymbol:bs.length<=60,
+          name:g.name,type:'line',data:data[i],connectNulls:false,step:isTotal?'end':false,
+          symbol:'emptyCircle',symbolSize:bs.length>30?4:7,showSymbol:true,showAllSymbol:bs.length<=60,
           lineStyle:{width:2.8,cap:'round',join:'round',type:i<5?'solid':i===5?'dashed':'dotted'},
           itemStyle:{color:g.color,borderColor:g.color,borderWidth:2},
           emphasis:{focus:'series',lineStyle:{width:4},itemStyle:{color:g.color,borderColor:T.card,borderWidth:2}},
@@ -525,16 +549,14 @@
     }
 
     function renderCats(list){
-      const chart=charts.cat,total=list.reduce((s,a)=>s+a.total,0);
-      const data=CATS.filter(c=>state.cats.has(c.id)).map(c=>({name:c.name,id:c.id,value:list.filter(a=>a.cat===c.id).reduce((s,a)=>s+a.total,0),itemStyle:{color:c.color}})).filter(d=>d.value>0);
-      if(!total){message(chart,'Sense clics');return}
-      chart.setOption({
-        tooltip:{...tooltipBase(),trigger:'item',formatter:p=>dot(p.color)+'<b>'+esc(p.name)+'</b><br>'+fmt(p.value)+' clics · '+Math.round(p.percent)+' %'},
-        legend:{bottom:0,left:'center',textStyle:{color:T.muted,fontSize:12},itemWidth:10,itemHeight:10},
-        title:{text:fmt(total),subtext:'clics',left:'center',top:'33%',textStyle:{color:T.ink,fontSize:26,fontWeight:800,fontFamily:'Inter'},subtextStyle:{color:T.muted,fontSize:12,fontFamily:'Inter'},itemGap:2},
-        series:[{type:'pie',radius:['46%','65%'],center:['50%','43%'],avoidLabelOverlap:true,cursor:'pointer',itemStyle:{borderColor:T.card,borderWidth:3,borderRadius:6},
-          label:{show:false},labelLine:{show:false},data}]
-      },true);
+      const total=list.reduce((sum,l)=>sum+l.total,0);
+      const groups=CATS.filter(c=>state.cats.has(c.id)).map(c=>({...c,
+        value:list.filter(l=>l.cat===c.id).reduce((sum,l)=>sum+l.total,0)
+      })).sort((a,b)=>b.value-a.value);
+      $('cCat').innerHTML=groups.filter(c=>c.value>0).map(c=>{
+        const pct=100*c.value/total;
+        return '<button class="cat-row" data-category="'+c.id+'"><span>'+esc(c.name)+'</span><span class="meter"><i style="width:'+pct+'%;background:'+c.color+'"></i></span><b>'+fmt(c.value)+'</b><small>'+fmt1(pct)+' %</small></button>';
+      }).join('')||note('Sense clics acumulats en aquesta selecció.');
     }
 
     function renderEvents(){
@@ -653,7 +675,7 @@
       try {
         prepare(raw||{});
         renderSetup();
-        if(!state.dates.length){state.from='';state.to='';explore.slots=[];['rankList','tracking','events','monthGrid','schoolFields','periodNote','coverage','selectionCount','filterCount','rankNote','evoContext','monthTitle','quality','stamp','kRate','kDormant','appList','evAlias','selected','views','rowCount'].forEach(id=>$(id).textContent='');setSlots([]);$('prevMonth').disabled=true;$('nextMonth').disabled=true;Object.values(charts).forEach(c=>c.clear());$('rows').innerHTML='';['kTotal','kNew','kApps','kTop'].forEach(id=>$(id).textContent='—');$('kTopN').textContent='';setStatus('Encara no hi ha captures vàlides a l’Historial. '+state.warnings.join(' '));return}
+        if(!state.dates.length){state.from='';state.to='';explore.slots=[];['rankList','tracking','events','monthGrid','schoolFields','periodNote','coverage','selectionCount','filterCount','rankNote','cCat','trendChoice','trendUnit','monthSummary','evoContext','monthTitle','quality','stamp','kRate','kDormant','appList','evAlias','selected','views','rowCount'].forEach(id=>$(id).textContent='');setSlots([]);$('prevMonth').disabled=true;$('nextMonth').disabled=true;Object.values(charts).forEach(c=>c.clear());$('rows').innerHTML='';['kTotal','kNew','kApps','kTop'].forEach(id=>$(id).textContent='—');$('kTopN').textContent='';setStatus('Encara no hi ha captures vàlides a l’Historial. '+state.warnings.join(' '));return}
         setStatus('');
         const first=state.dates[0],last=state.dates[state.dates.length-1];
         ['from','to'].forEach(id=>{$(id).min=first;$(id).max=last});
@@ -751,7 +773,7 @@
       }
       return {value,multi,covered,expected,partial:covered<expected||(base>0&&value!==null)};
     }
-    function spark(link,large=false,from=state.from,to=state.to){
+    function spark(link,from,to){
       const obs=link.obs.filter(o=>o.d>=from&&o.d<=to);
       if(!obs.length)return '<span class="hint">—</span>';
       const start=from,span=Math.max(1,daysBetween(from,to));
@@ -760,7 +782,7 @@
       const points=obs.map(o=>[3+daysBetween(start,o.d)/span*94,27-(o.v-low)/Math.max(1,high-low)*24]);
       const path=points.map((pt,i)=>(!i||link.resets.includes(obs[i].d)?'M':'L')+pt.join(' ')).join(' ');
       const last=points.at(-1);
-      return '<svg class="'+(large?'trend-chart':'spark')+'" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="Evolució de l’acumulat, de '+fmt(obs[0].v)+' a '+fmt(obs.at(-1).v)+' clics"><path d="'+path+'" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="2"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="1.8" fill="currentColor"/></svg>';
+      return '<svg class="trend-chart" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="Evolució de l’acumulat, de '+fmt(obs[0].v)+' a '+fmt(obs.at(-1).v)+' clics"><path d="'+path+'" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="2"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="1.8" fill="currentColor"/></svg>';
     }
     function renderRanking(list){
       const mode=$('ranking').value,prior=previousWindow(state.from,state.to);
@@ -769,12 +791,42 @@
       if(mode==='growth')rows=rows.filter(r=>r.current.value!==null);
       const score=r=>mode==='total'?r.l.total:mode==='growth'?r.current.value:mode==='up'?r.diff:-r.diff;
       rows.sort((a,b)=>score(b)-score(a)||a.l.app.localeCompare(b.l.app,'ca'));
-      $('rankNote').textContent='Anterior · '+rangeText(prior.from,prior.to)+' · Variació disponible amb dos períodes coberts.';
-      $('rankList').innerHTML=rows.slice(0,12).map(r=>{
-        const values='Ara '+(r.current.value===null?'—':fmt(r.current.value))+' · abans '+(r.previous.value===null?'—':fmt(r.previous.value))+' · canvi '+signed(r.diff);
+      const top=rows.slice(0,12),maximum=top.length?score(top[0]):0;
+      const unit={growth:'Clics nous',total:'Clics acumulats',up:'Augment de clics',down:'Disminució de clics'}[mode];
+      $('rankNote').textContent=unit+' · fins a 12 enllaços';
+      $('rankList').innerHTML=top.map(r=>{
         const main=mode==='total'?fmt(r.l.total):mode==='growth'?fmt(r.current.value):signed(r.diff);
-        return '<div class="rank-line"><div>'+appButton(r.l)+'<small>'+values+'</small></div>'+spark(r.l)+'<b>'+main+'<small>'+(mode==='total'?'acumulats':mode==='growth'?'nous':'de diferència')+'</small></b></div>';
+        const width=maximum?100*score(r)/maximum:0;
+        const earlier=r.previous.value===null?'—':fmt(r.previous.value);
+        const context='Període anterior · '+rangeText(prior.from,prior.to)+' · '+earlier+' clics. Canvi · '+signed(r.diff);
+        return '<div class="rank-line" title="'+esc(context)+'">'+appButton(r.l)+'<span class="meter"><i style="width:'+width+'%;background:'+CAT[r.l.cat].color+'"></i></span><b>'+main+'</b></div>';
       }).join('')||note('Cap enllaç amb dades suficients per a aquest criteri.');
+      const select=$('trendChoice'),choice=select.value;
+      select.innerHTML=option('','Primers del rànquing')+top.map(r=>option(r.l.id,r.l.app)).join('');
+      if(top.some(r=>r.l.id===choice))select.value=choice;
+      select.disabled=!top.length;
+      renderLinkTrend(top.map(r=>r.l));
+    }
+    function renderLinkTrend(ranked){
+      const metric=$('ranking').value==='total'?'total':'new';
+      const dates=state.dates.filter(inPeriod);
+      const links=$('trendChoice').value?ranked.filter(l=>l.id===$('trendChoice').value):ranked.slice(0,3);
+      const chart=charts.trend;
+      const unit=metric==='total'?'Clics acumulats':'Clics nous entre captures';
+      $('trendUnit').textContent=unit+(links.length?' · '+rangeText(state.from,state.to):'');
+      fit(chart,$('cTrend'),!links.length);
+      if(!links.length){message(chart,'Sense enllaços per a aquest criteri');return}
+      const colors=[T.accent,LINES[0],LINES[3]];
+      const series=links.map((l,i)=>({name:l.app,type:'line',symbol:['circle','diamond','triangle'][i],
+        symbolSize:dates.length<=45?6:3,showSymbol:true,connectNulls:false,lineStyle:{width:2.6,type:i===1?'dashed':'solid'},
+        data:dates.map(d=>metric==='total'?l.observed.get(d)??null:l.changes.get(d)?.v??null)}));
+      chart.setOption({animationDuration:240,color:colors,legend:{type:'scroll',top:3,left:0,right:0,textStyle:{color:T.ink,fontSize:12}},
+        grid:{left:22,right:38,top:40,bottom:5,containLabel:true},
+        tooltip:{...tooltipBase(),confine:true,trigger:'axis',formatter:items=>items.length?
+          day(dates[items[0].dataIndex],true)+'<br>'+items.map(p=>esc(p.seriesName)+' · '+(p.value==null?'—':fmt(p.value))).join('<br>'):''},
+        xAxis:{type:'category',boundaryGap:false,data:dates.map(d=>day(d)),axisLabel:{...axisLabel(),hideOverlap:true},axisTick:{show:false}},
+        yAxis:{type:'value',minInterval:1,splitNumber:3,axisLabel:axisLabel(),splitLine:{lineStyle:{color:T.grid,type:'dashed'}}},
+        series},true);
     }
     function setSlots(slots){
       explore.slots=slots;
@@ -825,18 +877,50 @@
       const range=state.from+'/'+state.to;
       if(explore.calendarRange!==range){explore.month=state.to.slice(0,7);explore.calendarRange=range}
       const month=explore.month,first=month+'-01',end=shift(monthOffset(month,1)+'-01',1);
-      const links=visibleLinks(),cells=[];
-      for(let d=first;d<=end;d=shift(d,-1))cells.push({d,...dayStats(links,d)});
-      const peak=Math.max(1,...cells.filter(c=>inPeriod(c.d)).map(c=>c.value||0));
+      const links=visibleLinks(),cells=[],totals=new Map(),aliases=new Set(links.map(l=>l.alias));
+      const events=state.events.filter(e=>!e.alias||aliases.has(e.alias));
+      for(let d=first;d<=end;d=shift(d,-1)){
+        const stats=dayStats(links,d);
+        const leaders=[];
+        let best=0;
+        for(const link of links){
+          const value=link.changes.get(d)?.v;
+          if(!value)continue;
+          if(inPeriod(d))totals.set(link,(totals.get(link)||0)+value);
+          if(value>best){best=value;leaders.length=0}
+          if(value===best)leaders.push(link.app);
+        }
+        cells.push({d,...stats,best,leaders,events:events.filter(e=>e.date===d)});
+      }
+      const measured=cells.filter(c=>inPeriod(c.d)&&c.value!==null);
+      const peak=measured.length?Math.max(...measured.map(c=>c.value)):null;
+      const peaks=measured.filter(c=>c.value===peak&&peak>0);
+      const sorted=[...totals].sort((a,b)=>b[1]-a[1]);
+      const firstLink=sorted[0],tied=firstLink?sorted.filter(r=>r[1]===firstLink[1]).length:0;
+      const summary=(key,value,detail)=>'<div><small>'+esc(key)+'</small><strong>'+esc(value)+'</strong><span>'+esc(detail)+'</span></div>';
+      $('monthSummary').innerHTML=summary('Clics nous observats',measured.length?fmt(measured.reduce((n,c)=>n+c.value,0)):'—',measured.length+(measured.length===1?' dia amb mesura':' dies amb mesura'))+
+        summary('Màxim per captura',peak===null?'—':fmt(peak),peaks.length===1?day(peaks[0].d):peaks.length>1?'Empat en '+peaks.length+' dates':'')+
+        summary(tied>1?'Enllaços amb més clics nous':'Enllaç amb més clics nous',firstLink?sorted.slice(0,Math.min(tied,2)).map(r=>r[0].app).join(' / ')+(tied>2?' i '+(tied-2)+' més':''):'—',firstLink?fmt(firstLink[1])+' clics'+(tied>1?' cadascun':''):'');
       $('monthTitle').textContent=new Intl.DateTimeFormat('ca-ES',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00:00Z'));
       $('prevMonth').disabled=month<=state.from.slice(0,7);$('nextMonth').disabled=month>=state.to.slice(0,7);
       const offset=(new Date(first+'T12:00:00Z').getUTCDay()+6)%7;
-      $('monthGrid').innerHTML='<span></span>'.repeat(offset)+cells.map(c=>{
+      const weekday=new Intl.DateTimeFormat('ca-ES',{weekday:'short',timeZone:'UTC'});
+      $('monthGrid').innerHTML='<span class="pad-day"></span>'.repeat(offset)+cells.map(c=>{
+        const date=Number(c.d.slice(-2));
+        if(!inPeriod(c.d))return '<span class="outside-day">'+date+'</span>';
         const capture=state.dates.includes(c.d),value=c.value;
         const level=value>0?Math.ceil(3*value/peak):0;
-        const mark=!capture?'—':value===null?(c.covered?'B':'◒'):fmt(value)+(c.multi?' ≋':'')+(c.partial?' ◒':'');
-        const label=day(c.d,true)+' · '+(!capture?'Sense captura':value===null?'Sense increment mesurable':fmt(value)+' clics')+(c.multi?' · Interval de diversos dies':'')+(c.partial?' · Cobertura parcial':'');
-        return '<button class="cal-day level'+level+(c.multi?' multi':'')+(!capture?' missing':'')+'" data-day="'+c.d+'" aria-label="'+esc(label)+'" '+(!inPeriod(c.d)?'disabled':'')+'><span>'+Number(c.d.slice(-2))+'</span><b>'+mark+'</b></button>';
+        const tally=value===null?'':fmt(value)+' '+(value===1?'clic':'clics');
+        const status=!capture?'Sense captura':value===null?(c.covered?'Base o reinici':'Sense recompte'):'';
+        const leader=c.leaders.slice(0,2).join(' / ')+(c.leaders.length>2?' i '+(c.leaders.length-2)+' més':'');
+        const top=leader?leader+' · '+fmt(c.best)+(c.leaders.length>1?' cadascun':''):'';
+        const scope=[c.multi?'Diversos dies':'',capture&&c.partial?'Parcial':''].filter(Boolean).join(' · ');
+        const event=c.events.length?c.events[0].text+(c.events.length>1?' (+'+(c.events.length-1)+')':''):'';
+        const label=[day(c.d,true),tally||status,top,scope,event].filter(Boolean).join(' · ');
+        return '<button class="cal-day level'+level+(!capture?' missing':'')+'" data-day="'+c.d+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+
+          '<span class="date-num"><i>'+weekday.format(new Date(c.d+'T12:00:00Z'))+' </i>'+date+'</span>'+
+          '<strong>'+esc(tally||status)+'</strong>'+(top?'<span class="cal-leader">'+esc(top)+'</span>':'')+
+          (scope?'<small>'+esc(scope)+'</small>':'')+(event?'<span class="cal-event">◆ '+esc(event)+'</span>':'')+'</button>';
       }).join('');
     }
     function reactivation(link,today){
@@ -903,7 +987,7 @@
       return note(CAT[l.cat].name+' · '+rangeText(from,to))+'<a class="text-btn" href="'+esc(safeUrl(l.shortUrl))+'" target="_blank" rel="noopener">'+esc(l.alias)+' ↗</a><a class="text-btn" href="'+esc(safeUrl(l.destination))+'" target="_blank" rel="noopener">Obre la destinació ↗</a>'+
         '<div class="metrics">'+metricBox('Acumulats',total===null?'—':fmt(total))+metricBox('Nous',signed(a.current.value))+metricBox('Nous del període anterior',signed(a.previous.value))+metricBox('Diferència',signed(a.diff))+'</div>'+
         note('Últim clic conegut · '+lastClickLabel(l))+(a.diff===null?note('Falta cobertura per calcular la diferència.'): '')+
-        '<h3>Tendència de l’acumulat</h3>'+spark(l,true,from,to)+'<h3>Esdeveniments del període</h3>'+
+        '<h3>Tendència de l’acumulat</h3>'+spark(l,from,to)+'<h3>Esdeveniments del període</h3>'+
         (events.map(e=>'<button class="app-link" data-event-detail="'+esc(JSON.stringify(e))+'">'+day(e.date)+' · '+esc(e.text)+'</button>').join('<br>')||note('Cap esdeveniment associat.'))+
         '<h3>Etiquetes docents</h3><form id="labelForm" class="fields">'+fields+'<button class="text-btn">Desa les etiquetes</button></form><p id="labelStatus" role="status" class="hint"></p>'+
         '<h3>Captures originals</h3>'+note('Data · acumulat · canvi des de la captura anterior')+obs.map(o=>{
@@ -948,6 +1032,8 @@
     }
     function bindExplore(){
       $('sections').addEventListener('click',e=>{const b=e.target.closest('[data-section]');if(b)showSection(b.dataset.section)});
+      $('trendChoice').onchange=()=>renderRanking(appsSummary(visibleLinks()));
+      charts.trend.on('click',p=>{const l=visibleLinks().find(l=>l.app===p.seriesName);if(l)openPanel({kind:'profile',id:l.id})});
       $('ranking').onchange=()=>renderRanking(appsSummary(visibleLinks()));
       $('comparePeriods').onchange=()=>{
         for(const id of ['metric','group'])$(id).hidden=$('comparePeriods').checked;
@@ -1020,9 +1106,9 @@
       try{applyTheme(localStorage.getItem('seguiment-jacat:theme'))}catch(e){}
       fitScale();
       if(typeof echarts==='undefined'){setStatus('No s’ha pogut carregar la biblioteca de gràfics. Recarrega la pàgina.',true);return}
-      [['evo','cEvo'],['cat','cCat']].forEach(([k,id])=>{fixZoomedPointer($(id));charts[k]=echarts.init($(id),null,{renderer:'canvas'})});
+      [['evo','cEvo'],['trend','cTrend']].forEach(([k,id])=>{fixZoomedPointer($(id));charts[k]=echarts.init($(id),null,{renderer:'canvas'})});
       bindExplore();
-      charts.cat.on('click',p=>{const id=p.data&&p.data.id;if(!id)return;state.cats=state.cats.size===1&&state.cats.has(id)?new Set(CATS.map(c=>c.id)):new Set([id]);render()});
+      $('cCat').addEventListener('click',e=>{const id=e.target.closest('[data-category]')?.dataset.category;if(!id)return;state.cats=state.cats.size===1&&state.cats.has(id)?new Set(CATS.map(c=>c.id)):new Set([id]);render()});
       $('period').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!state.dates.length)return;applyPreset(b.dataset.v);render()});
       ['from','to'].forEach(id=>$(id).addEventListener('change',()=>{
         const f=$('from').value,t=$('to').value;

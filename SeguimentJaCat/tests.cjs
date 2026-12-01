@@ -192,6 +192,27 @@ run("eliminaVista('4t')");
 assert.ok(prefs.has('labels:ja.cat/a')&&!prefs.has('view:4t'));
 console.log('Comparació, calendari, reactivacions, etiquetes i vistes: OK');
 
+// El calendari exposa els líders, els empats i els esdeveniments abans d’obrir una data.
+const calendarElements = new Map();
+client.document.getElementById = id => {
+  if (!calendarElements.has(id)) calendarElements.set(id, {});
+  return calendarElements.get(id);
+};
+client.raw = { dates:['2026-10-01','2026-10-03','2026-10-04'], links:[
+  {id:'ja.cat/a',app:'Atles',alias:'a',destination:'',snapshots:[1,6,6]},
+  {id:'ja.cat/b',app:'Mapes',alias:'b',destination:'',snapshots:[2,7,7]}
+], events:[{date:'2026-10-03',alias:'a',text:'Classe de geografia'}] };
+evaluate("prepare(raw);state.from='2026-10-01';state.to='2026-10-04';renderCalendar()");
+const grid = calendarElements.get('monthGrid').innerHTML;
+assert.match(grid,/Atles \/ Mapes · 5 cadascun/);
+assert.match(grid,/Classe de geografia/);
+assert.match(grid,/Sense captura/);
+assert.match(grid,/Diversos dies/);
+assert.match(grid,/0 clics/);
+assert.match(calendarElements.get('monthSummary').innerHTML,/Atles \/ Mapes/);
+evaluate("state.from='2026-10-04';renderCalendar()");
+assert.doesNotMatch(calendarElements.get('monthSummary').innerHTML,/Atles|Mapes/);
+
 /* ---------- Dades reals locals (opcional) ---------- */
 if (fs.existsSync('.local/history.json')) {
   backend.rows = JSON.parse(fs.readFileSync('.local/history.json', 'utf8'));
