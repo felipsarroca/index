@@ -19,12 +19,25 @@ Projecte de captura i visualització de les estadístiques dels enllaços de ja.
 ### Dashboard
 
 - Creixement observat, acumulats, mitjana de clics per dia i evolució per captura, setmana o mes (acumulats, nous o per dia).
-- Els 12 enllaços més visitats, categories, més creixement i comparació de fins a vuit enllaços.
-- **Esdeveniments**: anotacions amb data (p. ex. «Compartit a Classroom de 3r B»), opcionalment lligades a un enllaç. Es marquen amb una línia al gràfic d’evolució i es desen a la pestanya `Esdeveniments`, on també es poden editar.
-- **Enllaços adormits**: actius sense cap clic en 30 dies, segons l’últim clic que dona l’API.
-- Taula cercable i ordenable (també per clics per dia) amb l’últim clic i exportació CSV del període i filtres actuals (separador «;», compatible amb Excel i Sheets).
+- **Resum** obre amb els quatre indicadors històrics i el període «Tot». A l’evolució, «Compara amb el període anterior» superposa els clics nous de dues finestres consecutives de la mateixa durada. Una barra obre els enllaços de la categoria que expliquen el canvi. «Explora un interval» obre el conjunt d’enllaços del gràfic i es pot utilitzar amb teclat.
+- **Rànquing** permet alternar entre clics nous, pujades, baixades i acumulats. Cada enllaç mostra els dos recomptes, la diferència quan es pot calcular i una línia amb l’historial de l’acumulat. Els totals entre períodes són comparables quan hi ha recompte la vigília de l’inici i el dia final de cadascun, sense baixades intermèdies.
+- **Enllaços** permet cercar per nom, àlies o destinació, ordenar i exportar la selecció a CSV. La fitxa lateral conté els indicadors, l’últim clic conegut, les captures originals, les etiquetes i els esdeveniments. En obrir-la des d’un interval es conserva aquell context.
+- **Calendari** permet moure’s pels mesos del període i obrir cada dia. El color representa clics nous observats. Les marques distingeixen zero, dia sense captura, base o reinici, intervals de diversos dies i cobertura parcial.
+- **Seguiment d’avui** indica la data de les dades disponibles, les captures pendents o incompletes, els enllaços actius sense estrenar, els adormits i les represes detectades els últims set dies després d’almenys trenta dies amb un comptador estable. Els filtres de categoria i etiquetes s’hi apliquen.
+- **Esdeveniments** vincula anotacions a un dia i, opcionalment, a un enllaç. Obre una anotació per veure els set dies abans i després, amb el dia de l’esdeveniment exclòs. Les finestres incompletes es marquen. Les anotacions es desen a la pestanya `Esdeveniments`.
+- **Filtres docents i vistes desades** permet combinar matèria, curs i projecte amb les categories i les dates. Obre una fitxa per assignar etiquetes. Les etiquetes i les vistes es guarden al compte de Google a les propietats d’usuari d’Apps Script. Un període predefinit es recalcula a partir de l’última captura quan es recupera la vista. Un interval personalitzat conserva les dates.
 - Mode clar i fosc (segueix el sistema; el botó ◐ el canvia i el recorda en aquest navegador).
 - Adaptació a la pantalla com `edu-apps/Equacions`: en ordinador, la pàgina s’escala uniformement a partir de 1440 × 860 px útils (mínim 75 %) i es recalcula en redimensionar. En mòbil i tauleta es manté la disposició responsiva. Les coordenades del ratolí dels gràfics es corregeixen perquè ECharts no gestiona el `zoom` de CSS.
+
+### Captures de mostra
+
+Comparació de dues setmanes amb dades fictícies.
+
+![Clics de la setmana seleccionada i de la setmana anterior](assets/comparacio-periodes.png)
+
+Calendari mensual amb un dia sense captura i un interval acumulat.
+
+![Calendari mensual d’activitat dels enllaços](assets/calendari-activitat.png)
 
 ### Resum setmanal
 
@@ -36,7 +49,7 @@ Cada fila s’identifica per l’URL escurçada normalitzada (sense protocol, `w
 
 Els acumulats utilitzen l’últim recompte conegut fins al final del període. El creixement només suma diferències observades: el primer recompte d’un enllaç és una base i les baixades de comptador s’exclouen. Si les captures estan separades per diversos dies, el canvi correspon a tot l’interval i s’atribueix a la captura final. Les setmanes comencen dilluns. «Per dia» divideix el creixement pels dies que separen la captura anterior de l’última del grup. Els càlculs s’executen al navegador; els gràfics usen Apache ECharts carregat des de jsDelivr.
 
-El període inclou tots dos dies extrems. Les primeres observacions dels enllaços nous poden fer augmentar l’acumulat sense comptar com a creixement mesurat. Un valor buit no és zero. El tauler informa dels recomptes invàlids, les baixades i la cobertura del dia final. La selecció d’enllaços només afecta la comparació del gràfic; els filtres de dates i categories afecten tot el tauler. La cerca i l’ordenació afecten només la taula.
+El període inclou tots dos dies extrems. Les primeres observacions dels enllaços nous poden fer augmentar l’acumulat sense comptar com a creixement mesurat. Un valor buit no és zero. El tauler informa dels recomptes invàlids, les baixades i la cobertura del dia final. La selecció d’enllaços només afecta la comparació del gràfic; les dates afecten les consultes històriques i «Seguiment d’avui» pren com a referència el dia actual a Catalunya. La cerca i l’ordenació afecten només la taula.
 
 ## Correcció de l’historial antic
 

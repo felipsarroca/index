@@ -44,10 +44,60 @@ function getDashboardData() {
   const data = history && history.getLastRow() >= 2 && history.getLastColumn() > CONFIG.baseHeaders.length
     ? dashboardFromValues_(history.getDataRange().getValues())
     : { dates: [], links: [], warnings: [], updatedAt: new Date().toISOString() };
+  const preferences = PropertiesService.getUserProperties().getProperties();
+  data.labels = {};
+  data.views = [];
+  Object.keys(preferences).forEach(function (key) {
+    if (key.startsWith('labels:')) data.labels[key.slice(7)] = JSON.parse(preferences[key]);
+    if (key.startsWith('view:')) data.views.push(JSON.parse(preferences[key]));
+  });
   data.events = llegeixEsdeveniments_(spreadsheet);
   data.details = llegeixDetalls_(spreadsheet);
   data.automation = estatAutomatitzacions_();
   return data;
+}
+
+// Cada enllaç i cada vista tenen una clau pròpia per preservar les edicions independents.
+function textFiltre_(value, limit) {
+  const text = String(value || '').trim();
+  if (text.length > limit) throw new Error('El text és massa llarg.');
+  return text;
+}
+
+function campsDocents_(input) {
+  const fields = {};
+  ['subject', 'course', 'project'].forEach(function (key) {
+    fields[key] = textFiltre_(input && input[key], 64);
+  });
+  return fields;
+}
+
+function desaEtiquetes(id, input) {
+  if (!id || id !== clauEnllac_(id) || id.length > 200) throw new Error('Enllaç desconegut.');
+  const fields = campsDocents_(input);
+  const props = PropertiesService.getUserProperties();
+  if (Object.values(fields).some(Boolean)) props.setProperty('labels:' + id, JSON.stringify(fields));
+  else props.deleteProperty('labels:' + id);
+  return fields;
+}
+
+function desaVista(input) {
+  const name = textFiltre_(input.name, 60);
+  if (!name) throw new Error('Posa un nom a la vista.');
+  const cats = ['edu', 'util', 'jocs', 'web', 'altres'].filter(c => input.cats.includes(c));
+  if (!cats.length) throw new Error('Tria una categoria.');
+  const preset = String(input.preset);
+  if (!['all','7','30','90','365','custom'].includes(preset)) throw new Error('Període desconegut.');
+  const from = dataISO_(input.from), to = dataISO_(input.to);
+  if (!from || !to || from > to) throw new Error('Revisa el període.');
+  const view = {name, cats, preset, from, to, fields: campsDocents_(input.fields)};
+  PropertiesService.getUserProperties().setProperty('view:' + name, JSON.stringify(view));
+  return view;
+}
+
+function eliminaVista(name) {
+  PropertiesService.getUserProperties().deleteProperty('view:' + textFiltre_(name, 60));
+  return true;
 }
 
 /** Captura des del dashboard i retorna les dades actualitzades. */
@@ -161,7 +211,7 @@ function llegeixDetalls_(spreadsheet) {
   if (!sheet || sheet.getLastRow() < 2) return result;
   sheet.getRange(2, 1, sheet.getLastRow() - 1, CONFIG.detailHeaders.length).getDisplayValues().forEach(function (row) {
     const key = clauEnllac_(row[0]);
-    if (key) result[key] = { createdAt: row[2] || null, lastClick: row[3] || null, enabled: row[4] !== 'No' };
+    if (key) result[key] = { createdAt: row[2] || null, lastClick: row[3] || null, enabled: row[4] !== 'No', checkedAt: row[5] || null };
   });
   return result;
 }

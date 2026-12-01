@@ -165,6 +165,33 @@ client.raw.events = [{ date: '2026-10-20', alias: 'a', text: 'Dins' }, { date: '
 evaluate('prepare(raw)');
 assert.deepEqual(JSON.parse(evaluate('JSON.stringify(eventsInPeriod().map(e=>e.text))')), ['Dins']);
 
+// Controls nous: períodes inclusius, límits incomplets, cobertura parcial i recuperació.
+client.raw = { dates: ['2026-10-01','2026-10-03','2026-10-04','2026-10-05'], links: [
+  { id:'ja.cat/a',app:'A',destination:'',snapshots:[1,5,5,6] },
+  { id:'ja.cat/b',app:'B',destination:'',snapshots:[9,10,null,2] }
+] };
+evaluate("prepare(raw);state.from='2026-10-04';state.to='2026-10-05'");
+assert.equal(evaluate('compareLink(state.links[0],state.from,state.to).diff'),-3);
+assert.equal(evaluate('compareLink(state.links[1],state.from,state.to).diff'),null);
+assert.equal(evaluate("dayStats(state.links,'2026-10-02').value"),null);
+assert.equal(evaluate("dayStats(state.links,'2026-10-03').multi"),true);
+assert.equal(evaluate("dayStats(state.links,'2026-10-04').value"),0);
+assert.equal(evaluate("dayStats(state.links,'2026-10-04').partial"),true);
+assert.equal(evaluate("windowStats(state.links[0],'2026-10-03','2026-10-04').complete"),false);
+client.raw={dates:['2026-09-01','2026-10-01','2026-10-02'],links:[{id:'ja.cat/a',app:'A',destination:'',snapshots:[5,5,8]}]};
+evaluate('prepare(raw)');
+assert.equal(evaluate("reactivation(state.links[0],'2026-10-03').d"),'2026-10-02');
+assert.equal(evaluate("reactivation(state.links[0],'2026-10-18')"),null);
+const prefs=new Map();
+backend.PropertiesService.getUserProperties=()=>({setProperty:(k,v)=>prefs.set(k,v),deleteProperty:k=>prefs.delete(k)});
+run("desaEtiquetes('ja.cat/a',{subject:' Matemàtiques ',course:'4t'})");
+assert.equal(JSON.parse(prefs.get('labels:ja.cat/a')).subject,'Matemàtiques');
+run("desaVista({name:'4t',fields:{course:'4t'},cats:['edu'],preset:'30',from:'2026-10-01',to:'2026-10-30'})");
+assert.deepEqual(JSON.parse(prefs.get('view:4t')).cats,['edu']);
+run("eliminaVista('4t')");
+assert.ok(prefs.has('labels:ja.cat/a')&&!prefs.has('view:4t'));
+console.log('Comparació, calendari, reactivacions, etiquetes i vistes: OK');
+
 /* ---------- Dades reals locals (opcional) ---------- */
 if (fs.existsSync('.local/history.json')) {
   backend.rows = JSON.parse(fs.readFileSync('.local/history.json', 'utf8'));
@@ -175,7 +202,20 @@ if (fs.existsSync('.local/history.json')) {
   const totals = JSON.parse(evaluate('JSON.stringify({total:appsSummary(state.links).reduce((n,a)=>n+a.total,0),growth:appsSummary(state.links).reduce((n,a)=>n+a.growth,0)})'));
   console.log('Historial real:', totals);
   fs.writeFileSync('.local/dashboard-data.json', JSON.stringify(data));
-  const shim = '<script>window.google={script:{run:{withSuccessHandler(fn){this.ok=fn;return this},withFailureHandler(fn){this.fail=fn;return this},getDashboardData(){fetch("/dashboard-data.json").then(r=>r.json()).then(this.ok).catch(this.fail)},afegeixEsdeveniment(e){const d=JSON.parse(localStorage.getItem("ev")||"[]");d.push(e);localStorage.setItem("ev",JSON.stringify(d));this.ok(d)},eliminaEsdeveniment(e){this.ok([])},capturaDesDelDashboard(){this.getDashboardData()}}}};</script>';
+  // Simulació local dels callbacks d’Apps Script. Les preferències persisteixen en recarregar.
+  const shim = `<script>
+    const read=(key,fallback)=>JSON.parse(localStorage.getItem('preview:'+key)||JSON.stringify(fallback));
+    const put=(key,value)=>{localStorage.setItem('preview:'+key,JSON.stringify(value));return value};
+    window.google={script:{run:{withSuccessHandler(ok){return {withFailureHandler(fail){return {
+      getDashboardData(){fetch('/dashboard-data.json').then(r=>r.json()).then(data=>ok({...data,labels:read('labels',data.labels||{}),views:read('views',data.views||[]),events:read('events',data.events||[])})).catch(fail)},
+      desaEtiquetes(id,fields){put('labels',{...read('labels',{}),[id]:fields});ok(fields)},
+      desaVista(view){put('views',read('views',[]).filter(v=>v.name!==view.name).concat(view));ok(view)},
+      eliminaVista(name){put('views',read('views',[]).filter(v=>v.name!==name));ok(true)},
+      afegeixEsdeveniment(e){ok(put('events',read('events',[]).concat(e)))},
+      eliminaEsdeveniment(e){ok(put('events',read('events',[]).filter(x=>x.date!==e.date||x.alias!==e.alias||x.text!==e.text)))},
+      capturaDesDelDashboard(){this.getDashboardData()}
+    }}}}}}};
+  </script>`;
   fs.writeFileSync('.local/preview.html', html.replace(/<script>\s*'use strict';/, shim + "<script>\n'use strict';"));
 }
 console.log('Proves de dates, API, importació, esdeveniments, resum, ritme diari, adormits, CSV i reinicis: OK');
